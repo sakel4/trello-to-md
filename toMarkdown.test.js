@@ -33,4 +33,18 @@ assert.ok(smart.includes(`See [${g}](${g})`));
 assert.ok(smart.includes(`[doc](${g})`));
 assert.ok(!smart.includes('smartCard'));
 
+// checklists sit between description and comments, both lists and items in Trello's pos order
+const cl = toMarkdown({
+  name: 'C', url: 'u', desc: 'd', actions: [],
+  checklists: [
+    { name: 'Release', pos: 2, checkItems: [] },
+    { name: 'Dev', pos: 1, checkItems: [
+      { name: 'Write tests', state: 'incomplete', pos: 20 },
+      { name: 'Fix bug', state: 'complete', pos: 10 },
+    ] },
+  ],
+});
+assert.ok(cl.includes('d\n\n## Checklists\n\n### Dev\n\n- [x] Fix bug\n- [ ] Write tests\n\n### Release\n\n_No items_\n\n## Comments'));
+assert.ok(!empty.includes('Checklists')); // no section when the card has none
+
 console.log('ok');

@@ -11,11 +11,20 @@ function toMarkdown(card) {
       return `### ${who} — ${when} UTC\n\n${clean(a.data.text)}\n`;
     });
 
+  const byPos = (a, b) => a.pos - b.pos; // API order isn't guaranteed; pos is the order shown in Trello
+  const checklists = (card.checklists || []).slice().sort(byPos).map((c) => {
+    const items = (c.checkItems || []).slice().sort(byPos)
+      .map((it) => `- [${it.state === 'complete' ? 'x' : ' '}] ${clean(it.name)}`);
+    return `### ${c.name}\n\n${items.join('\n') || '_No items_'}`;
+  });
+
   return [
     `# ${card.name}`,
     `<${card.url}>`,
     '## Description',
     clean(card.desc) || '_No description_',
+    // no section on cards without checklists, which is most of them
+    ...(checklists.length ? ['## Checklists', ...checklists] : []),
     '## Comments',
     comments.length ? comments.join('\n---\n\n') : '_No comments_\n',
   ].join('\n\n');

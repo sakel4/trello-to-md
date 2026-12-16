@@ -1,6 +1,6 @@
 # Trello Card to Markdown
 
-A browser extension for Chrome, Edge, Firefox and other Chromium browsers. It copies the open Trello card's title, description and comments as Markdown.
+A browser extension for Chrome, Edge, Firefox and other Chromium browsers. It copies the open Trello card's title, description, checklists and comments as Markdown.
 
 ## What it does
 
@@ -22,6 +22,13 @@ The output looks like this:
 1. Throttle to 3G
 2. Log in
 
+## Checklists
+
+### Fix
+
+- [x] Raise timeout to 15s
+- [ ] Retest on 3G
+
 ## Comments
 
 ### Nikos P. — 2026-12-09 15:40 UTC
@@ -35,7 +42,7 @@ Probably the 5s fetch timeout.
 Reproduced on staging.
 ```
 
-Comments are listed oldest first. Times are in UTC.
+Checklists keep the order they have in Trello. A card without checklists has no Checklists section. Comments are listed oldest first. Times are in UTC.
 
 ## Install (for development)
 
@@ -55,7 +62,7 @@ Firefox removes temporary add-ons when it restarts. To keep the extension instal
 ## How it works
 
 - The popup reads the active tab's URL and only goes ahead on `https://trello.com/c/<id>/...`.
-- It runs one `fetch` inside the Trello tab, to Trello's own API (`/1/cards/<id>`). The request uses the session you're already signed in with, so the extension needs no API key and no login. Trello already stores descriptions and comments as Markdown, so they come back without conversion.
+- It runs one `fetch` inside the Trello tab, to Trello's own API (`/1/cards/<id>`). The request uses the session you're already signed in with, so the extension needs no API key and no login. Trello already stores descriptions, checklist items and comments as Markdown, so they come back without conversion.
 - Nothing is sent anywhere else, and nothing is stored.
 
 Permissions: `activeTab` and `scripting`, plus host access to `https://trello.com/*`.
@@ -107,5 +114,5 @@ zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js ren
 ## Known limits
 
 - At most 1,000 comments per card, which is Trello's API limit.
-- The preview doesn't handle nested lists, tables or checkbox lists. They still appear, as plain text. The copied Markdown always contains them unchanged.
+- The preview doesn't handle nested lists or tables. They still appear, as plain text. The copied Markdown always contains them unchanged.
 - It only works on `trello.com`. Custom domains aren't supported.

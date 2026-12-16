@@ -91,6 +91,8 @@
     .rendered h3, .rendered h4, .rendered h5, .rendered h6 { font-size: 13.5px; margin: 14px 0 4px; }
     .rendered p, .rendered ul, .rendered ol, .rendered pre, .rendered blockquote { margin: 0 0 8px; }
     .rendered ul, .rendered ol { padding-left: 20px; }
+    .rendered li.task { list-style: none; margin-left: -20px; }
+    .rendered li.task input { margin: 0 6px 0 0; vertical-align: -2px; }
     .rendered a { color: var(--accent); }
     .rendered code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--paper); padding: 1px 4px; border-radius: 4px; }
     .rendered pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; overflow: auto; }
@@ -205,6 +207,7 @@
     <dl class="mapping">
       <div><dt>Title</dt><dd><code># Title</code> and a link back to the card</dd></div>
       <div><dt>Description</dt><dd>Kept as written, since Trello already stores Markdown</dd></div>
+      <div><dt>Checklists</dt><dd><code>- [x] item</code> under each checklist's name</dd></div>
       <div><dt>Comments</dt><dd><code>### Name — time</code> oldest first, in UTC</dd></div>
     </dl>
     <p class="note">Edit the text before copying. The eye button switches between raw Markdown and how it will look. Your edits never change the card.</p>

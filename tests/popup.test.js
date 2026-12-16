@@ -22,6 +22,10 @@ function fakeExtensionApis() {
   const card = {
     name: 'Fix login timeout on slow networks', url: 'https://trello.com/c/abc123',
     desc: '**Steps**\n1. Throttle to 3G\n2. Log in\n\nSee [logs](https://x.io) and `fetchUser()`.\n\n> Seen on staging only',
+    checklists: [{ name: 'Fix', pos: 1, checkItems: [
+      { name: 'Raise timeout to 15s', state: 'complete', pos: 1 },
+      { name: 'Retest on 3G', state: 'incomplete', pos: 2 },
+    ] }],
     actions: [
       { type: 'commentCard', date: '2026-12-10T09:12:00Z', memberCreator: { fullName: 'Maria K.' }, data: { text: 'Reproduced on staging.' } },
       { type: 'commentCard', date: '2026-12-09T15:40:00Z', memberCreator: { fullName: 'Nikos P.' }, data: { text: 'Probably the 5s fetch timeout.' } },

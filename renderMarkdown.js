@@ -74,7 +74,14 @@ function renderMarkdown(src) {
       const re = UL.test(line) ? UL : OL;
       const tag = re === UL ? 'ul' : 'ol';
       let items = '';
-      while (i < lines.length && re.test(lines[i])) items += `<li>${inline(lines[i++].replace(re, ''))}</li>`;
+      while (i < lines.length && re.test(lines[i])) {
+        const text = lines[i++].replace(re, '');
+        // "[x] done" / "[ ] todo": a read-only checkbox, labelled by its text for screen readers
+        const task = /^\[([ xX])\]\s+(.*)$/.exec(text);
+        items += task
+          ? `<li class="task"><label><input type="checkbox" disabled${task[1] === ' ' ? '' : ' checked'}> ${inline(task[2])}</label></li>`
+          : `<li>${inline(text)}</li>`;
+      }
       html += `<${tag}>${items}</${tag}>`;
     } else {
       const buf = [];

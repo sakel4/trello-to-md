@@ -53,4 +53,11 @@ assert.strictEqual(
 assert.strictEqual(r('MAX__RETRY__COUNT is 3'), '<p>MAX__RETRY__COUNT is 3</p>');
 assert.strictEqual(r('a __b__ c'), '<p>a <strong>b</strong> c</p>');
 
+// checklist items become read-only checkboxes; text is still escaped and formatted
+assert.strictEqual(
+  r('- [x] **done**\n- [ ] <b>todo</b>\n- plain'),
+  '<ul><li class="task"><label><input type="checkbox" disabled checked> <strong>done</strong></label></li>'
+  + '<li class="task"><label><input type="checkbox" disabled> &lt;b&gt;todo&lt;/b&gt;</label></li><li>plain</li></ul>'
+);
+
 console.log('ok');
