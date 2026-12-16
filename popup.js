@@ -1,0 +1,73 @@
+const $ = (id) => document.getElementById(id);
+const md = $('md');
+const copyBtn = $('copy');
+
+// Runs inside the Trello tab so the request carries the user's Trello session.
+// shortcut: max 1000 comments per card (API limit), paginate with `before=` if that is ever hit.
+async function fetchCard(shortLink) {
+  const res = await fetch(`/1/cards/${shortLink}?fields=name,desc,url&actions=commentCard&actions_limit=1000`, {
+    credentials: 'include',
+  });
+  if (!res.ok) return { error: `Trello answered with status ${res.status}` };
+  return { card: await res.json() };
+}
+
+function showEmpty(msg, hint) {
+  $('empty-msg').textContent = msg;
+  $('empty-hint').textContent = hint;
+  $('empty').hidden = false;
+}
+
+async function load() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const m = /^https:\/\/trello\.com\/c\/([A-Za-z0-9]+)/.exec((tab && tab.url) || '');
+  if (!m) return showEmpty('No Trello card is open.', 'Open a card on trello.com, then click the extension again.');
+  try {
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fetchCard, args: [m[1]] });
+    if (!result || result.error) throw new Error(result ? result.error : 'the page did not respond');
+    const { card } = result;
+    const n = (card.actions || []).length;
+    $('card-title').textContent = card.name;
+    md.value = toMarkdown(card);
+    $('meta').textContent = `${n} comment${n === 1 ? '' : 's'}, ${md.value.length.toLocaleString()} characters`;
+    $('loaded').hidden = false;
+  } catch (e) {
+    showEmpty(`Couldn't read this card: ${e.message}.`, 'Check that you are signed in to Trello, then reload the tab.');
+  }
+}
+
+copyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(md.value);
+    copyBtn.textContent = 'Copied';
+    copyBtn.classList.add('done');
+    $('status').textContent = 'Markdown copied to clipboard';
+    setTimeout(() => { copyBtn.textContent = 'Copy Markdown'; copyBtn.classList.remove('done'); }, 1800);
+  } catch (e) {
+    copyBtn.textContent = 'Copy failed, try again';
+    $('status').textContent = `Copy failed: ${e.message}`;
+  }
+});
+
+$('about-toggle').addEventListener('click', (e) => {
+  const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+  e.currentTarget.setAttribute('aria-expanded', String(open));
+  e.currentTarget.textContent = open ? 'Back' : 'About';
+  $('about').hidden = !open;
+  $('preview').hidden = open;
+});
+
+$('view-toggle').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  const rendered = btn.getAttribute('aria-pressed') !== 'true';
+  const label = rendered ? 'Show raw Markdown' : 'Show rendered preview';
+  btn.setAttribute('aria-pressed', String(rendered));
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+  if (rendered) $('rendered').innerHTML = renderMarkdown(md.value); // safe: renderMarkdown escapes all input HTML
+  $('rendered').hidden = !rendered;
+  md.hidden = rendered;
+});
+
+$('version').textContent = `Version ${chrome.runtime.getManifest().version}`;
+load();
