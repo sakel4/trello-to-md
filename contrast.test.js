@@ -24,6 +24,7 @@ const pairs = [
   ['accent', 'surface', 4.5, 'links, pressed eye/About button'],
   ['on-accent', 'accent', 4.5, 'Copy Markdown button'],
   ['on-accent', 'ok', 4.5, 'Copied button'],
+  ['accent', 'paper', 4.5, 'links on the About page'],
   ['field', 'paper', 3, 'textarea / preview / button borders'],
   ['accent', 'paper', 3, 'focus ring'],
 ];
