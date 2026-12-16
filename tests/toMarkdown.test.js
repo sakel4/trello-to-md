@@ -1,6 +1,6 @@
-// Run: node toMarkdown.test.js
+// Run: node tests/toMarkdown.test.js
 const assert = require('node:assert');
-const toMarkdown = require('./toMarkdown');
+const toMarkdown = require('../toMarkdown');
 
 // empty card
 const empty = toMarkdown({ name: 'Fix login', desc: '', url: 'https://trello.com/c/abc/1-fix-login', actions: [] });

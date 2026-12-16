@@ -1,6 +1,6 @@
-// Run: node renderMarkdown.test.js
+// Run: node tests/renderMarkdown.test.js
 const assert = require('node:assert');
-const r = require('./renderMarkdown');
+const r = require('../renderMarkdown');
 
 // security: raw HTML is escaped, unsafe link schemes are not linked
 assert.strictEqual(r('<img src=x onerror=alert(1)>'), '<p>&lt;img src=x onerror=alert(1)&gt;</p>');

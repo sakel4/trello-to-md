@@ -1,8 +1,8 @@
-// Run: node contrast.test.js
+// Run: node tests/contrast.test.js
 // Checks WCAG 2.2 AA contrast for every colour pair the popup uses, in light and dark mode.
 // Text needs 4.5:1 (1.4.3); field borders, icons and focus rings need 3:1 (1.4.11).
 const fs = require('node:fs');
-const css = fs.readFileSync(__dirname + '/popup.html', 'utf8');
+const css = fs.readFileSync(__dirname + '/../popup.html', 'utf8');
 
 const vars = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
 const light = vars(css.match(/:root\s*{([^}]*)}/)[1]);

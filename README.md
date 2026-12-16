@@ -137,7 +137,7 @@ The extension sends nothing to any other server and stores nothing. It has no ba
 | `toMarkdown.js` | Turns Trello card JSON into Markdown. |
 | `renderMarkdown.js` | Minimal, HTML-escaping Markdown renderer for the preview. |
 | `icons/` | Toolbar and store icons (16, 32, 48, 128 px). |
-| `*.test.js`, `tests/` | Unit, contrast and real-browser popup tests. |
+| `tests/` | Unit, contrast and real-browser popup tests. |
 | `package.json` | Test tooling only (puppeteer-core, axe-core); not part of the extension. |
 
 There's no build step, and the extension itself has no runtime dependencies.
@@ -154,8 +154,8 @@ npx web-ext lint --source-dir .   # Firefox manifest and code checks
 
 `npm test` runs:
 
-- **`toMarkdown.test.js`, `renderMarkdown.test.js`**: Markdown output and preview rendering, including HTML escaping.
-- **`contrast.test.js`**: WCAG AA colour contrast for every colour pair, in light and dark mode.
+- **`tests/toMarkdown.test.js`, `tests/renderMarkdown.test.js`**: Markdown output and preview rendering, including HTML escaping.
+- **`tests/contrast.test.js`**: WCAG AA colour contrast for every colour pair, in light and dark mode.
 - **`tests/popup.test.js`**: opens the real popup in installed Chrome and Firefox with mocked extension APIs. It runs an axe-core WCAG 2.2 AA audit in every state (card, rendered view, About, not a card, load error) in both colour schemes, and checks keyboard use and screen-reader names.
 
 The popup test uses the default browser install paths. Set `CHROME_PATH` or `FIREFOX_PATH` if yours differ; a browser that isn't found is skipped.
