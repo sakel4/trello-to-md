@@ -1,15 +1,80 @@
-# Trello Card to Markdown
+<p align="center">
+  <img src="icons/icon-128.png" alt="Trello Card to Markdown logo" width="96" height="96">
+</p>
 
-A browser extension for Chrome, Edge, Firefox and other Chromium browsers. It copies the open Trello card's title, description, checklists and comments as Markdown.
+<h1 align="center">Trello Card to Markdown</h1>
 
-## What it does
+<p align="center">
+  A browser extension that copies a Trello card's title, description, checklists and comments as clean Markdown.
+</p>
 
-1. Open a Trello card. It works with the card opened over a board and with the full card page.
-2. Click the extension icon.
-3. Check the Markdown in the popup. You can edit it there, and the eye button switches between the raw Markdown and how it will look.
-4. Click **Copy Markdown**.
+<p align="center">
+  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-blue">
+  <img alt="Firefox 140+" src="https://img.shields.io/badge/Firefox-140%2B-orange">
+  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-lightgrey">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-green"></a>
+  <a href="https://ko-fi.com/sakel4"><img alt="Support on Ko-fi" src="https://img.shields.io/badge/support-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white"></a>
+</p>
 
-The output looks like this:
+---
+
+## Table of contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Example output](#example-output)
+- [Privacy and permissions](#privacy-and-permissions)
+- [How it works](#how-it-works)
+- [Development](#development)
+- [Packaging](#packaging)
+- [Known limitations](#known-limitations)
+- [Contributing](#contributing)
+- [Support](#support)
+- [License](#license)
+
+## Features
+
+- **One click**: copy the open card as Markdown, ready for an issue, a pull request, a doc or an AI prompt.
+- **Complete card**: title, link, description, checklists (with done state) and all comments with author and time.
+- **Edit before copying**: tweak the Markdown in the popup, and switch between raw Markdown and a rendered preview.
+- **Private by design**: no API key, no login, no tracking. Nothing leaves your browser except one request to Trello itself.
+- **Works everywhere**: Chrome, Edge, Brave and other Chromium browsers, plus Firefox 140+.
+- **Accessible**: keyboard friendly, screen-reader labelled, WCAG 2.2 AA tested in light and dark mode.
+
+## Installation
+
+The extension isn't in the browser stores yet. Load it from source:
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/sakel4/trello-to-md.git
+   ```
+
+2. Load it in your browser.
+
+   **Chrome, Edge, Brave and other Chromium browsers**
+
+   1. Open `chrome://extensions` (`edge://extensions` in Edge).
+   2. Turn on **Developer mode**.
+   3. Click **Load unpacked** and select the cloned folder.
+
+   **Firefox (140 or later)**
+
+   1. Open `about:debugging#/runtime/this-firefox`.
+   2. Click **Load Temporary Add-on** and select `manifest.json`.
+
+   > Firefox removes temporary add-ons on restart. To keep it installed, sign it through [addons.mozilla.org](https://addons.mozilla.org/developers/).
+
+## Usage
+
+1. Open a Trello card, either as the overlay on a board or as the full card page.
+2. Click the extension icon in the toolbar.
+3. Review the Markdown. Edit it if you like; the eye button toggles the rendered preview.
+4. Click **Copy Markdown** and paste it wherever you need it.
+
+## Example output
 
 ```md
 # Fix login timeout on slow networks
@@ -42,78 +107,109 @@ Probably the 5s fetch timeout.
 Reproduced on staging.
 ```
 
-Checklists keep the order they have in Trello. A card without checklists has no Checklists section. Comments are listed oldest first. Times are in UTC.
+- Checklists keep their Trello order. Cards without checklists have no Checklists section.
+- Comments are listed oldest first. Times are in UTC.
 
-## Install (for development)
+## Privacy and permissions
 
-**Chrome, Edge, Brave and other Chromium browsers**
+| Permission | Why it's needed |
+|---|---|
+| `activeTab` | Read the URL of the tab you clicked the extension on, to find the card ID. |
+| `scripting` | Run one request inside the Trello tab, using your existing Trello session. |
+| `https://trello.com/*` | Limit that access to Trello only. |
 
-1. Open `chrome://extensions` (`edge://extensions` in Edge).
-2. Turn on **Developer mode**.
-3. Click **Load unpacked** and pick this folder.
-
-**Firefox (140 or later)**
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and pick `manifest.json`.
-
-Firefox removes temporary add-ons when it restarts. To keep the extension installed, sign it through addons.mozilla.org (AMO).
+The extension sends nothing to any other server and stores nothing. It has no background script, so it only runs while the popup is open.
 
 ## How it works
 
-- The popup reads the active tab's URL and only goes ahead on `https://trello.com/c/<id>/...`.
-- It runs one `fetch` inside the Trello tab, to Trello's own API (`/1/cards/<id>`). The request uses the session you're already signed in with, so the extension needs no API key and no login. Trello already stores descriptions, checklist items and comments as Markdown, so they come back without conversion.
-- Nothing is sent anywhere else, and nothing is stored.
+1. The popup checks that the active tab is a card URL (`https://trello.com/c/<id>/...`).
+2. It runs a single `fetch` inside that tab to Trello's own API (`/1/cards/<id>`), signed in as you.
+3. Trello already stores descriptions, checklist items and comments as Markdown, so `toMarkdown.js` only assembles them into one document.
+4. The preview uses a small built-in renderer (`renderMarkdown.js`) that escapes all HTML from the card and never loads images.
 
-Permissions: `activeTab` and `scripting`, plus host access to `https://trello.com/*`.
+### Project structure
 
-## Files
-
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `manifest.json` | One Manifest V3 file for Chrome and Firefox. There's no background script. |
-| `popup.html` | The popup's markup and styles. It follows the system's light or dark mode. |
-| `popup.js` | Checks the URL, fetches the card, and handles the preview toggle, the copy button and the About view. |
-| `toMarkdown.js` | Turns Trello card JSON into the Markdown shown above. |
-| `renderMarkdown.js` | A small Markdown-to-HTML renderer for the preview. It escapes all HTML from the card. |
-| `icons/` | Toolbar and store icons (16, 32, 48 and 128 px). |
-| `*.test.js` | Tests for the two `.js` modules above, plus a colour contrast check of `popup.html`. |
-| `tests/popup.test.js` | Opens the real popup in Chrome and Firefox: accessibility audit, keyboard use, screen-reader names. |
-| `package.json` | Test tools only (puppeteer-core, axe-core). Not part of the extension. |
+| `manifest.json` | One Manifest V3 file for Chrome and Firefox. |
+| `popup.html` | Popup markup and styles; follows the system light or dark mode. |
+| `popup.js` | URL check, card fetch, preview toggle, copy button and About view. |
+| `toMarkdown.js` | Turns Trello card JSON into Markdown. |
+| `renderMarkdown.js` | Minimal, HTML-escaping Markdown renderer for the preview. |
+| `icons/` | Toolbar and store icons (16, 32, 48, 128 px). |
+| `*.test.js`, `tests/` | Unit, contrast and real-browser popup tests. |
+| `package.json` | Test tooling only (puppeteer-core, axe-core); not part of the extension. |
 
-There's no build step, and the extension itself has no dependencies.
+There's no build step, and the extension itself has no runtime dependencies.
 
-## Tests and lint
+## Development
+
+Requirements: [Node.js](https://nodejs.org/) (for tests only), and Chrome and/or Firefox installed.
 
 ```sh
-npm install                       # once, test tools only
-npm test                          # all tests below
+npm install                       # once, installs test tools only
+npm test                          # runs the full test suite
 npx web-ext lint --source-dir .   # Firefox manifest and code checks
 ```
 
 `npm test` runs:
 
-- `toMarkdown.test.js` and `renderMarkdown.test.js`: the Markdown output and the preview renderer, including its HTML escaping.
-- `contrast.test.js`: WCAG AA colour contrast for every colour pair, light and dark mode.
-- `tests/popup.test.js`: the real popup in installed Chrome and Firefox, with fake extension APIs. It runs an axe-core WCAG 2.2 AA audit in every state (card, rendered view, About, not a card, load error) in both colour schemes, checks keyboard use and the names screen readers announce. It uses the usual install paths; set `CHROME_PATH` or `FIREFOX_PATH` if yours differ. A browser that isn't found is skipped.
+- **`toMarkdown.test.js`, `renderMarkdown.test.js`**: Markdown output and preview rendering, including HTML escaping.
+- **`contrast.test.js`**: WCAG AA colour contrast for every colour pair, in light and dark mode.
+- **`tests/popup.test.js`**: opens the real popup in installed Chrome and Firefox with mocked extension APIs. It runs an axe-core WCAG 2.2 AA audit in every state (card, rendered view, About, not a card, load error) in both colour schemes, and checks keyboard use and screen-reader names.
+
+The popup test uses the default browser install paths. Set `CHROME_PATH` or `FIREFOX_PATH` if yours differ; a browser that isn't found is skipped.
+
+After changing code, reload the extension from `chrome://extensions` (or `about:debugging` in Firefox) to see the result.
 
 ## Packaging
 
-The zip holds only the files the extension runs, with `manifest.json` at the top level. No tests, no README, no `package.json` or `node_modules`. The same zip works for the Chrome Web Store and for AMO.
+The release zip contains only the files the extension runs, with `manifest.json` at the top level. The same zip works for the Chrome Web Store and AMO.
 
 ```sh
-tar -a -cf trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
+# Windows 10+ and macOS
+tar -a -cf trello_to_md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
+
+# Linux
+zip -r trello_to_md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
 ```
 
-`tar` ships with Windows 10+ and macOS. On Linux use `zip -r` with the same file list. When you add a file the extension loads, add it to this list.
+When you add a file the extension loads, add it to this list.
 
-```sh
-zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
-```
+## Known limitations
 
-## Known limits
+- At most 1,000 comments per card (Trello API limit).
+- The preview doesn't render nested lists or tables; they show as plain text. The copied Markdown always keeps them unchanged.
+- The preview shows images as links and never loads them, so opening it contacts no image hosts.
+- Only `trello.com` is supported; custom domains are not.
 
-- At most 1,000 comments per card, which is Trello's API limit.
-- The preview doesn't handle nested lists or tables. They still appear, as plain text. The copied Markdown always contains them unchanged.
-- The preview shows images as links and never loads them, so opening it sends nothing to image hosts.
-- It only works on `trello.com`. Custom domains aren't supported.
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository and create a branch from `master`.
+2. Make your change and add or update tests where it makes sense.
+3. Run `npm test` and `npx web-ext lint --source-dir .` and make sure both pass.
+4. Open a pull request describing what changed and why.
+
+For larger changes, please open an issue first so we can agree on the approach.
+
+## Support
+
+<p align="center">
+  <a href="https://ko-fi.com/sakel4"><img alt="Buy me a coffee on Ko-fi" src="https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
+  <a href="https://github.com/sakel4/trello-to-md"><img alt="Star on GitHub" src="https://img.shields.io/badge/GitHub-Star%20the%20repo-181717?style=for-the-badge&logo=github&logoColor=white"></a>
+</p>
+
+<p align="center"><b>If Trello Card to Markdown saves you time, a coffee or a star keeps it going. Thank you!</b></p>
+
+| Need | Where to go |
+|---|---|
+| **Bug report** | [Open an issue](https://github.com/sakel4/trello-to-md/issues/new). Include your browser and version, the steps to reproduce, and what you expected. Remove any private card content first. |
+| **Feature request** | [Open an issue](https://github.com/sakel4/trello-to-md/issues/new) describing the use case. |
+| **Question** | [Open an issue](https://github.com/sakel4/trello-to-md/issues/new). |
+| **Security issue** | Don't post it publicly. Use [private vulnerability reporting](https://github.com/sakel4/trello-to-md/security/advisories/new). |
+
+## License
+
+Released under the [MIT License](LICENSE).
