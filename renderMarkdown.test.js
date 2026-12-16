@@ -22,5 +22,8 @@ assert.strictEqual(
     '<a href="https://x.io/__y__" target="_blank" rel="noopener noreferrer">https://x.io/__y__</a></p>'
 );
 assert.strictEqual(r('[docs](https://d.io?a=1&b=2)'), '<p><a href="https://d.io?a=1&amp;b=2" target="_blank" rel="noopener noreferrer">docs</a></p>');
+// Trello smart links carry a title: [url](url "smartCard-block")
+const g = 'https://docs.google.com/spreadsheets/d/1p4U/edit?usp=sharing';
+assert.strictEqual(r(`[${g}](${g} "smartCard-block")`), `<p><a href="${g}" target="_blank" rel="noopener noreferrer">${g}</a></p>`);
 
 console.log('ok');

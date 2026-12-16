@@ -11,7 +11,8 @@ function renderMarkdown(src) {
       const stash = []; // links are set aside so emphasis rules can't touch their URLs
       const keep = (html) => `\u0000${stash.push(html) - 1}\u0000`;
       return part
-        .replace(/\[([^\]]+)\]\(((?:https?:|mailto:)[^)\s]+)\)/gi, (_, t, u) => keep(link(u, t)))
+        // optional "title" is dropped; Trello adds e.g. "smartCard-block" to pasted links
+        .replace(/\[([^\]]+)\]\(((?:https?:|mailto:)[^)\s]+)(?:\s+&quot;.*?&quot;)?\)/gi, (_, t, u) => keep(link(u, t)))
         .replace(/&lt;(https?:\/\/\S+?)&gt;/gi, (_, u) => keep(link(u, u)))
         .replace(/(^|\s)(https?:\/\/[^\s\u0000]+)/gi, (_, pre, u) => pre + keep(link(u, u)))
         .replace(/(\*\*|__)(?=\S)(.+?)\1/g, '<strong>$2</strong>')
