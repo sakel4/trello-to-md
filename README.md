@@ -69,6 +69,7 @@ Permissions: `activeTab` and `scripting`, plus host access to `https://trello.co
 | `popup.js` | Checks the URL, fetches the card, and handles the preview toggle, the copy button and the About view. |
 | `toMarkdown.js` | Turns Trello card JSON into the Markdown shown above. |
 | `renderMarkdown.js` | A small Markdown-to-HTML renderer for the preview. It escapes all HTML from the card. |
+| `icons/` | Toolbar and store icons (16, 32, 48 and 128 px), made from `trello_to_md_logo.svg`. |
 | `*.test.js` | Tests for the two `.js` modules above. |
 
 There's no build step and there are no dependencies.
@@ -86,7 +87,7 @@ npx web-ext lint --source-dir .   # Firefox manifest and code checks
 Zip the folder's contents with `manifest.json` at the top level, leaving out the test files and this README. The same zip works for the Chrome Web Store and for AMO.
 
 ```sh
-zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js
+zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
 ```
 
 ## Known limits
@@ -94,4 +95,3 @@ zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js ren
 - At most 1,000 comments per card, which is Trello's API limit.
 - The preview doesn't handle nested lists, tables or checkbox lists. They still appear, as plain text. The copied Markdown always contains them unchanged.
 - It only works on `trello.com`. Custom domains aren't supported.
-- There's no toolbar icon yet, so the browser shows its default.

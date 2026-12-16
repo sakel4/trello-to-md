@@ -23,4 +23,14 @@ assert.ok(out.includes('## Description\n\n**steps**\n1. a\n2. b\n\n## Comments')
 assert.ok(out.indexOf('### alice — 2026-01-01 09:05 UTC\n\nline1\nline2') < out.indexOf('### Bob — 2026-02-02 10:30 UTC\n\nsecond'));
 assert.ok(out.includes('line2\n\n---\n\n### Bob'));
 
+// smart-link titles are stripped from description and comments
+const g = 'https://docs.google.com/spreadsheets/d/1p4U/edit?usp=sharing';
+const smart = toMarkdown({
+  name: 'S', url: 'u', desc: `See [${g}](${g} "smartCard-block")`,
+  actions: [{ type: 'commentCard', date: '2026-01-01T00:00:00Z', memberCreator: { fullName: 'A' }, data: { text: `[doc](${g} "smartCard-inline")` } }],
+});
+assert.ok(smart.includes(`See [${g}](${g})`));
+assert.ok(smart.includes(`[doc](${g})`));
+assert.ok(!smart.includes('smartCard'));
+
 console.log('ok');
