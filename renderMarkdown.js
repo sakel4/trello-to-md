@@ -28,7 +28,9 @@ function renderMarkdown(src) {
       return emphasis(part
         // [text](url "title"): url must be http(s)/mailto (no javascript:) and may hold one (...) pair,
         // as in wiki/Foo_(bar). The "title" is dropped; Trello adds e.g. "smartCard-block" to pasted links.
-        .replace(/\[([^\]]+)\]\(((?:https?:|mailto:)(?:[^()\s]|\([^()\s]*\))+)(?:\s+&quot;.*?&quot;)?\)/gi, (_, t, u) => keep(link(u, emphasis(t))))
+        // ![alt](url) images become plain links too: loading them would leak the reader's IP to any URL
+        // a commenter adds. Empty text or alt shows the URL.
+        .replace(/!?\[([^\]]*)\]\(((?:https?:|mailto:)(?:[^()\s]|\([^()\s]*\))+)(?:\s+&quot;.*?&quot;)?\)/gi, (_, t, u) => keep(link(u, t ? emphasis(t) : u)))
         // <https://...> autolink
         .replace(/&lt;(https?:\/\/\S+?)&gt;/gi, (_, u) => keep(link(u, u)))
         // bare https://... at line start or after a space. The lazy match stops before trailing

@@ -115,4 +115,5 @@ zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js ren
 
 - At most 1,000 comments per card, which is Trello's API limit.
 - The preview doesn't handle nested lists or tables. They still appear, as plain text. The copied Markdown always contains them unchanged.
+- The preview shows images as links and never loads them, so opening it sends nothing to image hosts.
 - It only works on `trello.com`. Custom domains aren't supported.

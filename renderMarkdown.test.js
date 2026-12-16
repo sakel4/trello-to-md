@@ -53,6 +53,12 @@ assert.strictEqual(
 assert.strictEqual(r('MAX__RETRY__COUNT is 3'), '<p>MAX__RETRY__COUNT is 3</p>');
 assert.strictEqual(r('a __b__ c'), '<p>a <strong>b</strong> c</p>');
 
+// images are links, never <img>: no "!" left over, empty alt shows the URL
+const img = 'https://trello.com/1/cards/abc/attachments/def/download/shot.png';
+assert.strictEqual(r(`See ![shot.png](${img}) here`), `<p>See <a href="${img}" target="_blank" rel="noopener noreferrer">shot.png</a> here</p>`);
+assert.strictEqual(r(`![](${img})`), `<p><a href="${img}" target="_blank" rel="noopener noreferrer">${img}</a></p>`);
+assert.strictEqual(r('Wow! [x](https://x.io)'), '<p>Wow! <a href="https://x.io" target="_blank" rel="noopener noreferrer">x</a></p>');
+
 // checklist items become read-only checkboxes; text is still escaped and formatted
 assert.strictEqual(
   r('- [x] **done**\n- [ ] <b>todo</b>\n- plain'),
