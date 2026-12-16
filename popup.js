@@ -26,10 +26,11 @@ async function load() {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fetchCard, args: [m[1]] });
     if (!result || result.error) throw new Error(result ? result.error : 'the page did not respond');
     const { card } = result;
-    const n = (card.actions || []).length;
     $('card-title').textContent = card.name;
     md.value = toMarkdown(card);
-    $('meta').textContent = `${n} comment${n === 1 ? '' : 's'}, ${md.value.length.toLocaleString()} characters`;
+    const showMeta = () => { $('meta').textContent = `${md.value.length.toLocaleString()} characters`; };
+    showMeta();
+    md.addEventListener('input', showMeta);
     $('loaded').hidden = false;
   } catch (e) {
     showEmpty(`Couldn't read this card: ${e.message}.`, 'Check that you are signed in to Trello, then reload the tab.');

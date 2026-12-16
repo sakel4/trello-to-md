@@ -26,4 +26,31 @@ assert.strictEqual(r('[docs](https://d.io?a=1&b=2)'), '<p><a href="https://d.io?
 const g = 'https://docs.google.com/spreadsheets/d/1p4U/edit?usp=sharing';
 assert.strictEqual(r(`[${g}](${g} "smartCard-block")`), `<p><a href="${g}" target="_blank" rel="noopener noreferrer">${g}</a></p>`);
 
+// headings keep a trailing # that belongs to a word; only a spaced closing run is dropped
+assert.strictEqual(r('# Upgrade to C#'), '<h1>Upgrade to C#</h1>');
+assert.strictEqual(r('## Title ##'), '<h2>Title</h2>');
+
+// bare URLs don't swallow trailing punctuation
+const a = (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`;
+assert.strictEqual(r('Logs: https://x.io/run/42.'), `<p>Logs: ${a('https://x.io/run/42')}.</p>`);
+assert.strictEqual(r('(see https://x.io/a)'), `<p>(see ${a('https://x.io/a')})</p>`);
+assert.strictEqual(r('see https://x.io".'), `<p>see ${a('https://x.io')}&quot;.</p>`);
+assert.strictEqual(r('a https://x.io?q=1&b=2 b'), `<p>a ${a('https://x.io?q=1&amp;b=2')} b</p>`);
+
+// emphasis inside link text, but never inside the address
+assert.strictEqual(
+  r('[**docs**](https://x.io/a_b_c)'),
+  '<p><a href="https://x.io/a_b_c" target="_blank" rel="noopener noreferrer"><strong>docs</strong></a></p>'
+);
+
+// one level of brackets inside a link address
+assert.strictEqual(
+  r('[wiki](https://en.wikipedia.org/wiki/Foo_(bar))'),
+  '<p><a href="https://en.wikipedia.org/wiki/Foo_(bar)" target="_blank" rel="noopener noreferrer">wiki</a></p>'
+);
+
+// __bold__ only at word edges, like _italic_
+assert.strictEqual(r('MAX__RETRY__COUNT is 3'), '<p>MAX__RETRY__COUNT is 3</p>');
+assert.strictEqual(r('a __b__ c'), '<p>a <strong>b</strong> c</p>');
+
 console.log('ok');

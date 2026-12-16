@@ -1,0 +1,12 @@
+{
+  "name": "trello-card-to-md",
+  "private": true,
+  "description": "Dev tooling only. The extension itself has no dependencies.",
+  "scripts": {
+    "test": "node toMarkdown.test.js && node renderMarkdown.test.js && node contrast.test.js && node tests/popup.test.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "puppeteer-core": "^23.11.1"
+  }
+}

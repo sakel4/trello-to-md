@@ -69,23 +69,36 @@ Permissions: `activeTab` and `scripting`, plus host access to `https://trello.co
 | `popup.js` | Checks the URL, fetches the card, and handles the preview toggle, the copy button and the About view. |
 | `toMarkdown.js` | Turns Trello card JSON into the Markdown shown above. |
 | `renderMarkdown.js` | A small Markdown-to-HTML renderer for the preview. It escapes all HTML from the card. |
-| `icons/` | Toolbar and store icons (16, 32, 48 and 128 px), made from `trello_to_md_logo.svg`. |
+| `icons/` | Toolbar and store icons (16, 32, 48 and 128 px). |
 | `*.test.js` | Tests for the two `.js` modules above, plus a colour contrast check of `popup.html`. |
+| `tests/popup.test.js` | Opens the real popup in Chrome and Firefox: accessibility audit, keyboard use, screen-reader names. |
+| `package.json` | Test tools only (puppeteer-core, axe-core). Not part of the extension. |
 
-There's no build step and there are no dependencies.
+There's no build step, and the extension itself has no dependencies.
 
 ## Tests and lint
 
 ```sh
-node toMarkdown.test.js
-node renderMarkdown.test.js
-node contrast.test.js         # WCAG AA colour contrast, light and dark mode
+npm install                       # once, test tools only
+npm test                          # all tests below
 npx web-ext lint --source-dir .   # Firefox manifest and code checks
 ```
 
+`npm test` runs:
+
+- `toMarkdown.test.js` and `renderMarkdown.test.js`: the Markdown output and the preview renderer, including its HTML escaping.
+- `contrast.test.js`: WCAG AA colour contrast for every colour pair, light and dark mode.
+- `tests/popup.test.js`: the real popup in installed Chrome and Firefox, with fake extension APIs. It runs an axe-core WCAG 2.2 AA audit in every state (card, rendered view, About, not a card, load error) in both colour schemes, checks keyboard use and the names screen readers announce. It uses the usual install paths; set `CHROME_PATH` or `FIREFOX_PATH` if yours differ. A browser that isn't found is skipped.
+
 ## Packaging
 
-Zip the folder's contents with `manifest.json` at the top level, leaving out the test files and this README. The same zip works for the Chrome Web Store and for AMO.
+The zip holds only the files the extension runs, with `manifest.json` at the top level. No tests, no README, no `package.json` or `node_modules`. The same zip works for the Chrome Web Store and for AMO.
+
+```sh
+tar -a -cf trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
+```
+
+`tar` ships with Windows 10+ and macOS. On Linux use `zip -r` with the same file list. When you add a file the extension loads, add it to this list.
 
 ```sh
 zip -r trello-card-to-md.zip manifest.json popup.html popup.js toMarkdown.js renderMarkdown.js icons
