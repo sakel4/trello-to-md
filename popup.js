@@ -60,11 +60,10 @@ $('about-toggle').addEventListener('click', (e) => {
 $('view-toggle').addEventListener('click', (e) => {
   const btn = e.currentTarget;
   const rendered = btn.getAttribute('aria-pressed') !== 'true';
-  const label = rendered ? 'Show raw Markdown' : 'Show rendered preview';
-  btn.setAttribute('aria-pressed', String(rendered));
-  btn.setAttribute('aria-label', label);
-  btn.title = label;
-  if (rendered) $('rendered').innerHTML = renderMarkdown(md.value); // safe: renderMarkdown escapes all input HTML
+  btn.setAttribute('aria-pressed', String(rendered)); // name stays fixed; screen readers announce pressed/not pressed
+  btn.title = rendered ? 'Show raw Markdown' : 'Show rendered preview';
+  // renderMarkdown escapes all card HTML; DOMParser keeps any stray markup inert (no scripts run)
+  if (rendered) $('rendered').replaceChildren(...new DOMParser().parseFromString(renderMarkdown(md.value), 'text/html').body.childNodes);
   $('rendered').hidden = !rendered;
   md.hidden = rendered;
 });

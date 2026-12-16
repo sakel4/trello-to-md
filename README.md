@@ -70,7 +70,7 @@ Permissions: `activeTab` and `scripting`, plus host access to `https://trello.co
 | `toMarkdown.js` | Turns Trello card JSON into the Markdown shown above. |
 | `renderMarkdown.js` | A small Markdown-to-HTML renderer for the preview. It escapes all HTML from the card. |
 | `icons/` | Toolbar and store icons (16, 32, 48 and 128 px), made from `trello_to_md_logo.svg`. |
-| `*.test.js` | Tests for the two `.js` modules above. |
+| `*.test.js` | Tests for the two `.js` modules above, plus a colour contrast check of `popup.html`. |
 
 There's no build step and there are no dependencies.
 
@@ -79,6 +79,7 @@ There's no build step and there are no dependencies.
 ```sh
 node toMarkdown.test.js
 node renderMarkdown.test.js
+node contrast.test.js         # WCAG AA colour contrast, light and dark mode
 npx web-ext lint --source-dir .   # Firefox manifest and code checks
 ```
 
