@@ -34,4 +34,11 @@ function toMarkdown(card) {
   ].join('\n\n');
 }
 
+// Kebab case: "Fix: login/logout [bug]" -> "fix-login-logout-bug".
+// Anything but letters and digits (/, :, quotes, brackets, emoji...) is dropped, so it is safe in a PR or branch name.
+function prTitle(name) {
+  return name.replace(/['’`]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).join('-').toLowerCase();
+}
+
+toMarkdown.prTitle = prTitle; // the popup loads this file as a plain script
 if (typeof module !== 'undefined') module.exports = toMarkdown;

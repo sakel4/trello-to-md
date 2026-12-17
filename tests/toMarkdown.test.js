@@ -61,4 +61,13 @@ const odd = toMarkdown({ name: 'O', url: 'u', desc: 'd', actions: [],
 assert.ok(odd.includes('- [report (final).pdf](https://example.com/a%20b.pdf)'));
 assert.ok(!empty.includes('Attachments')); // no section when the card has none
 
+// PR name: kebab case (lowercase words joined with hyphens), with characters unsafe in PR/branch names dropped
+const { prTitle } = toMarkdown;
+assert.strictEqual(prTitle('Enchance dashboard page with perfromance metrics'), 'enchance-dashboard-page-with-perfromance-metrics');
+assert.strictEqual(prTitle('New section for Building Managers Files'), 'new-section-for-building-managers-files');
+assert.strictEqual(prTitle('  Fix: user\'s login/logout [bug] #42 — ~^*?\\ "now" '), 'fix-users-login-logout-bug-42-now');
+assert.strictEqual(prTitle('Διόρθωση σελίδας πληρωμών'), 'διόρθωση-σελίδας-πληρωμών');
+assert.strictEqual(prTitle('Refactor'), 'refactor');
+assert.strictEqual(prTitle('!!!'), '');
+
 console.log('ok');
