@@ -37,6 +37,7 @@
 
 - **One click**: copy the open card as Markdown, ready for an issue, a pull request, a doc or an AI prompt.
 - **Complete card**: title, link, description, checklists (with done state), attachment links and all comments with author and time.
+- **PR name**: the card title in kebab case as a pull request name, one click to copy. `Enchance dashboard page with perfromance metrics` becomes `enchance-dashboard-page-with-perfromance-metrics`; characters such as `/ : ? [ ] ~ ^` and quotes are removed.
 - **Edit before copying**: tweak the Markdown in the popup, and switch between raw Markdown and a rendered preview.
 - **Private by design**: no API key, no login, no tracking. Nothing leaves your browser except one request to Trello itself.
 - **Works everywhere**: Chrome, Edge, Brave and other Chromium browsers, plus Firefox 140+.
@@ -71,8 +72,9 @@ The extension isn't in the browser stores yet. Load it from source:
 
 1. Open a Trello card, either as the overlay on a board or as the full card page.
 2. Click the extension icon in the toolbar.
-3. Review the Markdown. Edit it if you like; the eye button toggles the rendered preview.
-4. Click **Copy Markdown** and paste it wherever you need it.
+3. Need a pull request name? Click the copy icon next to the converted title under the card title.
+4. Review the Markdown. Edit it if you like; the eye button toggles the rendered preview.
+5. Click **Copy Markdown** and paste it wherever you need it.
 
 ## Example output
 
@@ -119,11 +121,10 @@ Reproduced on staging.
 
 | Permission | Why it's needed |
 |---|---|
-| `activeTab` | Read the URL of the tab you clicked the extension on, to find the card ID. |
+| `activeTab` | Access only the tab you clicked the extension on, and only then: read its URL to find the card ID. |
 | `scripting` | Run one request inside the Trello tab, using your existing Trello session. |
-| `https://trello.com/*` | Limit that access to Trello only. |
 
-The extension sends nothing to any other server and stores nothing. It has no background script, so it only runs while the popup is open.
+The extension has no standing access to any site, so the browser shows no "read and change your data" warning at install. It sends nothing to any other server and stores nothing. It has no background script, so it only runs while the popup is open.
 
 ## How it works
 
@@ -138,8 +139,8 @@ The extension sends nothing to any other server and stores nothing. It has no ba
 |---|---|
 | `manifest.json` | One Manifest V3 file for Chrome and Firefox. |
 | `popup.html` | Popup markup and styles; follows the system light or dark mode. |
-| `popup.js` | URL check, card fetch, preview toggle, copy button and About view. |
-| `toMarkdown.js` | Turns Trello card JSON into Markdown. |
+| `popup.js` | URL check, card fetch, preview toggle, copy buttons and About view. |
+| `toMarkdown.js` | Turns Trello card JSON into Markdown, and the card title into a PR name. |
 | `renderMarkdown.js` | Minimal, HTML-escaping Markdown renderer for the preview. |
 | `icons/` | Toolbar and store icons (16, 32, 48, 128 px). |
 | `tests/` | Unit, contrast and real-browser popup tests. |
@@ -159,7 +160,7 @@ npx web-ext lint --source-dir .   # Firefox manifest and code checks
 
 `npm test` runs:
 
-- **`tests/toMarkdown.test.js`, `tests/renderMarkdown.test.js`**: Markdown output and preview rendering, including HTML escaping.
+- **`tests/toMarkdown.test.js`, `tests/renderMarkdown.test.js`**: Markdown output, PR name conversion and preview rendering, including HTML escaping.
 - **`tests/contrast.test.js`**: WCAG AA colour contrast for every colour pair, in light and dark mode.
 - **`tests/popup.test.js`**: opens the real popup in installed Chrome and Firefox with mocked extension APIs. It runs an axe-core WCAG 2.2 AA audit in every state (card, rendered view, About, not a card, load error) in both colour schemes, and checks keyboard use and screen-reader names.
 
