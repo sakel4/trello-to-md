@@ -47,4 +47,18 @@ const cl = toMarkdown({
 assert.ok(cl.includes('d\n\n## Checklists\n\n### Dev\n\n- [x] Fix bug\n- [ ] Write tests\n\n### Release\n\n_No items_\n\n## Comments'));
 assert.ok(!empty.includes('Checklists')); // no section when the card has none
 
+// attachments sit between checklists and comments, in pos order; name falls back to url
+const at = toMarkdown({
+  name: 'A', url: 'u', desc: 'd', actions: [],
+  attachments: [
+    { name: 'spec.pdf', url: 'https://trello.com/1/cards/x/attachments/2/download/spec.pdf', pos: 2 },
+    { name: '', url: 'https://example.com/page', pos: 1 },
+  ],
+});
+assert.ok(at.includes('d\n\n## Attachments\n\n- [https://example.com/page](https://example.com/page)\n- [spec.pdf](https://trello.com/1/cards/x/attachments/2/download/spec.pdf)\n\n## Comments'));
+const odd = toMarkdown({ name: 'O', url: 'u', desc: 'd', actions: [],
+  attachments: [{ name: 'report [final].pdf', url: 'https://example.com/a b.pdf', pos: 1 }] });
+assert.ok(odd.includes('- [report (final).pdf](https://example.com/a%20b.pdf)'));
+assert.ok(!empty.includes('Attachments')); // no section when the card has none
+
 console.log('ok');

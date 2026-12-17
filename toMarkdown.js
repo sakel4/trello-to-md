@@ -17,14 +17,18 @@ function toMarkdown(card) {
       .map((it) => `- [${it.state === 'complete' ? 'x' : ' '}] ${clean(it.name)}`);
     return `### ${c.name}\n\n${items.join('\n') || '_No items_'}`;
   });
+  const attachments = (card.attachments || []).slice().sort(byPos)
+    // brackets in the name end the link text early and spaces end the URL, so neutralise both
+    .map((a) => `- [${(a.name || a.url).replace(/\[/g, '(').replace(/\]/g, ')')}](${a.url.replace(/ /g, '%20')})`);
 
   return [
     `# ${card.name}`,
     `<${card.url}>`,
     '## Description',
     clean(card.desc) || '_No description_',
-    // no section on cards without checklists, which is most of them
+    // no section on cards without checklists or attachments, which is most of them
     ...(checklists.length ? ['## Checklists', ...checklists] : []),
+    ...(attachments.length ? ['## Attachments', attachments.join('\n')] : []),
     '## Comments',
     comments.length ? comments.join('\n---\n\n') : '_No comments_\n',
   ].join('\n\n');
