@@ -5,7 +5,7 @@ const copyBtn = $('copy');
 // Runs inside the Trello tab so the request carries the user's Trello session.
 // shortcut: max 1000 comments per card (API limit), paginate with `before=` if that is ever hit.
 async function fetchCard(shortLink) {
-  const res = await fetch(`/1/cards/${shortLink}?fields=name,desc,url&actions=commentCard&actions_limit=1000&checklists=all`, {
+  const res = await fetch(`/1/cards/${shortLink}?fields=name,desc,url&actions=commentCard&actions_limit=1000&checklists=all&attachments=true&attachment_fields=name,url,pos`, {
     credentials: 'include',
   });
   if (!res.ok) return { error: `Trello answered with status ${res.status}` };

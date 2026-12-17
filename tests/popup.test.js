@@ -26,6 +26,7 @@ function fakeExtensionApis() {
       { name: 'Raise timeout to 15s', state: 'complete', pos: 1 },
       { name: 'Retest on 3G', state: 'incomplete', pos: 2 },
     ] }],
+    attachments: [{ name: 'network-log.har', url: 'https://trello.com/1/cards/abc123/attachments/1/download/network-log.har', pos: 1 }],
     actions: [
       { type: 'commentCard', date: '2026-12-10T09:12:00Z', memberCreator: { fullName: 'Maria K.' }, data: { text: 'Reproduced on staging.' } },
       { type: 'commentCard', date: '2026-12-09T15:40:00Z', memberCreator: { fullName: 'Nikos P.' }, data: { text: 'Probably the 5s fetch timeout.' } },

@@ -5,7 +5,7 @@
 <h1 align="center">Trello Card to Markdown</h1>
 
 <p align="center">
-  A browser extension that copies a Trello card's title, description, checklists and comments as clean Markdown.
+  A browser extension that copies a Trello card's title, description, checklists, attachments and comments as clean Markdown.
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 ## Features
 
 - **One click**: copy the open card as Markdown, ready for an issue, a pull request, a doc or an AI prompt.
-- **Complete card**: title, link, description, checklists (with done state) and all comments with author and time.
+- **Complete card**: title, link, description, checklists (with done state), attachment links and all comments with author and time.
 - **Edit before copying**: tweak the Markdown in the popup, and switch between raw Markdown and a rendered preview.
 - **Private by design**: no API key, no login, no tracking. Nothing leaves your browser except one request to Trello itself.
 - **Works everywhere**: Chrome, Edge, Brave and other Chromium browsers, plus Firefox 140+.
@@ -94,6 +94,10 @@ The extension isn't in the browser stores yet. Load it from source:
 - [x] Raise timeout to 15s
 - [ ] Retest on 3G
 
+## Attachments
+
+- [network-log.har](https://trello.com/1/cards/abc123/attachments/1/download/network-log.har)
+
 ## Comments
 
 ### Nikos P. — 2026-12-09 15:40 UTC
@@ -108,6 +112,7 @@ Reproduced on staging.
 ```
 
 - Checklists keep their Trello order. Cards without checklists have no Checklists section.
+- Attachments are listed as links. Uploaded files open only for people signed in to Trello with access to the card. Cards without attachments have no Attachments section.
 - Comments are listed oldest first. Times are in UTC.
 
 ## Privacy and permissions
@@ -124,7 +129,7 @@ The extension sends nothing to any other server and stores nothing. It has no ba
 
 1. The popup checks that the active tab is a card URL (`https://trello.com/c/<id>/...`).
 2. It runs a single `fetch` inside that tab to Trello's own API (`/1/cards/<id>`), signed in as you.
-3. Trello already stores descriptions, checklist items and comments as Markdown, so `toMarkdown.js` only assembles them into one document.
+3. Trello already stores descriptions, checklist items and comments as Markdown, so `toMarkdown.js` only assembles them into one document. Attachments become a list of links.
 4. The preview uses a small built-in renderer (`renderMarkdown.js`) that escapes all HTML from the card and never loads images.
 
 ### Project structure
@@ -179,6 +184,7 @@ When you add a file the extension loads, add it to this list.
 ## Known limitations
 
 - At most 1,000 comments per card (Trello API limit).
+- Attachments are links only; files are not downloaded or embedded. Square brackets in a file name show as round ones, so the link stays valid.
 - The preview doesn't render nested lists or tables; they show as plain text. The copied Markdown always keeps them unchanged.
 - The preview shows images as links and never loads them, so opening it contacts no image hosts.
 - Only `trello.com` is supported; custom domains are not.
