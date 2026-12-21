@@ -27,8 +27,10 @@ async function load() {
     if (!result || result.error) throw new Error(result ? result.error : 'the page did not respond');
     const { card } = result;
     $('card-title').textContent = card.name;
-    $('pr-name').textContent = toMarkdown.prTitle(card.name);
+    $('pr-name').textContent = $('pr-copy').value = toMarkdown.prTitle(card.name);
     $('pr-row').hidden = !$('pr-name').textContent; // a title of only symbols or emoji has no PR name
+    $('link-copy').value = `https://trello.com/c/${m[1]}`; // the short link Trello's Share dialog gives
+    $('link-copy').title = `Copy share link: ${$('link-copy').value}`;
     md.value = toMarkdown(card);
     const showMeta = () => { $('meta').textContent = `${md.value.length.toLocaleString()} characters`; };
     showMeta();
@@ -52,12 +54,12 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
-$('pr-copy').addEventListener('click', async (e) => {
-  const btn = e.currentTarget;
+// Small copy buttons: value holds the text to copy, data-what names it for the status.
+for (const btn of document.querySelectorAll('[data-what]')) btn.addEventListener('click', async () => {
   let state = 'done';
   try {
-    await navigator.clipboard.writeText($('pr-name').textContent);
-    $('status').textContent = 'PR name copied to clipboard';
+    await navigator.clipboard.writeText(btn.value);
+    $('status').textContent = `${btn.dataset.what} copied to clipboard`;
   } catch (err) {
     state = 'fail';
     $('status').textContent = `Copy failed: ${err.message}`;

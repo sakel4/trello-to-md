@@ -37,6 +37,7 @@
 
 - **One click**: copy the open card as Markdown, ready for an issue, a pull request, a doc or an AI prompt.
 - **Complete card**: title, link, description, checklists (with done state), attachment links and all comments with author and time.
+- **Share link**: the card's short link (`https://trello.com/c/…`), one click to copy.
 - **PR name**: the card title in kebab case as a pull request name, one click to copy. `Enchance dashboard page with perfromance metrics` becomes `enchance-dashboard-page-with-perfromance-metrics`; characters such as `/ : ? [ ] ~ ^` and quotes are removed.
 - **Edit before copying**: tweak the Markdown in the popup, and switch between raw Markdown and a rendered preview.
 - **Private by design**: no API key, no login, no tracking. Nothing leaves your browser except one request to Trello itself.
@@ -72,7 +73,7 @@ The extension isn't in the browser stores yet. Load it from source:
 
 1. Open a Trello card, either as the overlay on a board or as the full card page.
 2. Click the extension icon in the toolbar.
-3. Need a pull request name? Click the copy icon next to the converted title under the card title.
+3. Need a pull request name? Click the copy icon next to the converted title under the card title. **Copy link**, beside the card title, copies the card's share link.
 4. Review the Markdown. Edit it if you like; the eye button toggles the rendered preview.
 5. Click **Copy Markdown** and paste it wherever you need it.
 
