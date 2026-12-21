@@ -97,8 +97,8 @@ async function run(name, exe) {
   // Keyboard only, the way a person moves through it: real Tab presses, no scripted focus.
   const { browser, page } = await openPopup(name, exe, 'light', 'card');
   const order = [];
-  for (let i = 0; i < 5; i++) order.push((await tab(page)).id);
-  check(order.join() === 'about-toggle,pr-copy,view-toggle,md,copy', `tab order ${order.join(' > ')}`);
+  for (let i = 0; i < 6; i++) order.push((await tab(page)).id);
+  check(order.join() === 'about-toggle,link-copy,pr-copy,view-toggle,md,copy', `tab order ${order.join(' > ')}`);
 
   let f = await tab(page, true); f = await tab(page, true); // back to the eye button
   check(f.id === 'view-toggle' && f.ring === 'solid', 'eye button has a visible focus ring');
@@ -107,7 +107,7 @@ async function run(name, exe) {
     'Space on the eye button shows the rendered view');
   check((await tab(page)).id === 'rendered', 'rendered view is reachable by keyboard for scrolling');
 
-  await tab(page, true); await tab(page, true); await tab(page, true); // back to About
+  await tab(page, true); await tab(page, true); await tab(page, true); await tab(page, true); // back to About
   await page.keyboard.press('Enter'); await settle();
   check(await page.$eval('#about-toggle', (b) => b.getAttribute('aria-expanded') === 'true' && !document.getElementById('about').hidden && document.activeElement === b),
     'Enter on About opens it and keeps focus on the button');
@@ -116,6 +116,7 @@ async function run(name, exe) {
   check(links.join() === 'Source code,Report a problem,Buy me a coffee on Ko-fi', `About links by keyboard: ${links.join(' > ')}`);
 
   check(await page.$eval('#pr-name', (c) => c.textContent) === 'fix-login-timeout-on-slow-networks', 'PR name shown under the title');
+  check(await page.$eval('#link-copy', (b) => b.value) === 'https://trello.com/c/abc123', 'share link button beside the title');
 
   // Live character count follows edits.
   await page.click('#about-toggle'); await page.click('#view-toggle'); await settle();
@@ -128,7 +129,7 @@ async function run(name, exe) {
     const tree = await page.accessibility.snapshot();
     const nodes = []; (function walk(n) { if (n) { nodes.push(n); (n.children || []).forEach(walk); } })(tree);
     const btn = (n) => nodes.find((x) => x.role === 'button' && x.name === n);
-    check(btn('About') && btn('Copy PR name') && btn('Rendered preview') && btn('Copy Markdown'), 'buttons are named for screen readers');
+    check(btn('About') && btn('Copy PR name') && btn('Copy link') && btn('Rendered preview') && btn('Copy Markdown'), 'buttons are named for screen readers');
     check(btn('Rendered preview') && btn('Rendered preview').pressed === false, 'eye button is a toggle with pressed state');
     check(nodes.some((x) => x.role === 'textbox' && /Markdown/.test(x.name)), 'Markdown text box is labelled');
   }
@@ -137,10 +138,13 @@ async function run(name, exe) {
   // PR name copy: success shows the check, failure shows the alert icon; an all-symbol title hides the row.
   for (const [mode, state] of [['card', 'done'], ['clipboard-fail', 'fail']]) {
     const { browser: b, page: p } = await openPopup(name, exe, 'light', mode);
-    if (mode === 'card') await p.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+    if (mode === 'card') await p.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
     await p.click('#pr-copy'); await settle();
     check(await p.$eval('#pr-copy', (btn, s) => btn.classList.contains(s) && getComputedStyle(btn.querySelector(`.i-${s}`)).display === 'block', state),
       `PR name copy shows ${state} state`);
+    await p.click('#link-copy'); await settle();
+    check(await p.$eval('#link-copy', (btn, s) => btn.classList.contains(s) && btn.innerText.trim() === (s === 'done' ? 'Copied' : 'Copy failed'), state) &&
+      (state === 'fail' || await p.evaluate(() => window.copied === 'https://trello.com/c/abc123')), `share link copy shows ${state} state and label`);
     await b.close();
   }
   {

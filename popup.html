@@ -37,7 +37,8 @@
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
-      width: 440px; margin: 0;
+      width: 440px; height: 600px; margin: 0; /* 600px is the browsers' popup height limit */
+      display: flex; flex-direction: column; overflow: hidden;
       background: var(--paper); color: var(--ink);
       font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -57,12 +58,29 @@
     /* "On" is a solid fill, not only a colour change, so it reads in greyscale too. */
     .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
-    main { padding: 14px; }
+    main { flex: 1; min-height: 0; padding: 14px; overflow: auto; } /* About scrolls inside; the card view never needs to */
+    /* Card view: everything keeps its size; the Markdown area takes the height that is left and scrolls inside. */
+    #loaded:not([hidden]) { display: flex; flex-direction: column; height: 100%; }
+    #md, .rendered { flex: 1; min-height: 0; }
 
-    .card-title { margin: 0 0 2px; font-size: 17px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+    /* Card head: the title sits above the index card's red header line, apart from the working rows below it. */
+    .card-head {
+      display: flex; align-items: flex-start; gap: 8px;
+      margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--margin);
+    }
+    .card-title { flex: 1; margin: 0; font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
+    /* Share link: a small labelled button beside the title. The label says what lands on the clipboard. */
+    .link-copy {
+      flex: none; display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px 0 8px; margin-top: -1px;
+      border: 1px solid var(--field); border-radius: 8px; background: var(--surface); color: var(--muted);
+      font-size: 12.5px; font-weight: 600; white-space: nowrap;
+      transition: background-color .2s, color .2s;
+    }
+    .link-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .link-copy.done { background: var(--ok); color: var(--on-accent); }
     /* PR name: one ruled line of the index card. Same margin rule as the preview, text on the same column (30px). */
     .pr-row {
-      position: relative; display: flex; margin: 8px 0 12px;
+      position: relative; display: flex; margin: 0;
       border: 1px solid var(--field); border-radius: 8px;
       background: linear-gradient(to right, transparent 21px, var(--margin) 21px, var(--margin) 22px, transparent 22px), var(--surface);
     }
@@ -75,13 +93,13 @@
     }
     .pr-row button:hover { background: var(--paper); }
     .pr-row button.done { background: var(--ok); color: var(--on-accent); }
-    .pr-row .i-done, .pr-row .i-fail, .pr-row .done .i-copy, .pr-row .fail .i-copy { display: none; }
-    .pr-row .done .i-done, .pr-row .fail .i-fail { display: block; }
+    .i-done, .i-fail, .done .i-copy, .fail .i-copy { display: none; }
+    .done .i-done, .fail .i-fail { display: block; }
     .meta { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
 
     /* The preview reads as an index card: ruled lines that scroll with the text, and a margin rule. */
     textarea {
-      display: block; width: 100%; height: 320px; resize: vertical;
+      display: block; width: 100%; resize: none;
       padding: var(--line) 12px var(--line) 30px; margin: 0; /* vertical padding = one line keeps text on the rules */
       border: 1px solid var(--field); border-radius: 10px;
       color: var(--ink);
@@ -92,13 +110,13 @@
       background-attachment: local;
     }
 
-    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; }
     .meta-row .meta { margin: 0; }
     .icon-btn svg { display: block; }
 
     /* Rendered view: same card frame as the textarea, without the rules (headings would break the rhythm). */
     .rendered {
-      height: 320px; overflow: auto; padding: 12px 16px;
+      overflow: auto; padding: 12px 16px;
       border: 1px solid var(--field); border-radius: 10px; background: var(--surface);
       font-size: 13px; overflow-wrap: anywhere;
     }
@@ -173,7 +191,7 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-    @media (prefers-reduced-motion: reduce) { .copy, .pr-row button { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .copy, .pr-row button, .link-copy { transition: none; } }
     /* Windows high contrast replaces our colours; keep the "on" state and the card lines visible. */
     @media (forced-colors: active) {
       .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
@@ -195,13 +213,27 @@
     </div>
 
     <div id="loaded" hidden>
-      <h2 id="card-title" class="card-title"></h2>
+      <div class="card-head">
+        <h2 id="card-title" class="card-title"></h2>
+        <button id="link-copy" class="link-copy" data-what="Share link">
+          <svg class="i-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>
+          </svg>
+          <svg class="i-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5"/>
+          </svg>
+          <svg class="i-fail" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>
+          </svg>
+          <span class="i-copy">Copy link</span><span class="i-done">Copied</span><span class="i-fail">Copy failed</span>
+        </button>
+      </div>
       <div id="pr-row" class="pr-row" title="Title as a pull request name">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>
         </svg>
         <code id="pr-name"></code>
-        <button id="pr-copy" aria-label="Copy PR name" title="Copy PR name">
+        <button id="pr-copy" data-what="PR name" aria-label="Copy PR name" title="Copy PR name">
           <svg class="i-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
           </svg>
@@ -229,7 +261,7 @@
     <p id="status" class="sr-only" role="status"></p>
   </main>
 
-  <main id="about" class="about" hidden>
+  <main id="about" class="about" tabindex="-1" hidden> <!-- -1: Chrome would add this scroller to the Tab order; its links already scroll it -->
     <div class="app-id">
       <img src="icons/icon-128.png" width="48" height="48" alt="">
       <h2>Trello Card to Markdown</h2>
@@ -245,7 +277,7 @@
       <div><dt>Attachments</dt><dd><code>- [file](link)</code> for each file or link</dd></div>
       <div><dt>Comments</dt><dd><code>### Name — time</code> oldest first, in UTC</dd></div>
     </dl>
-    <p class="note">Under the title, the copy button gives a pull request name: the title in kebab case (lowercase words joined with hyphens), without characters like <code>/ : ? [ ]</code> or quotes. Edit the text before copying. The eye button switches between raw Markdown and how it will look. Your edits never change the card.</p>
+    <p class="note">Copy link, beside the title, copies the card's share link. Below it, the copy button gives a pull request name: the title in kebab case (lowercase words joined with hyphens), without characters like <code>/ : ? [ ]</code> or quotes. Edit the text before copying. The eye button switches between raw Markdown and how it will look. Your edits never change the card.</p>
 
     <div class="privacy">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
