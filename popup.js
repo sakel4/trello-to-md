@@ -27,6 +27,8 @@ async function load() {
     if (!result || result.error) throw new Error(result ? result.error : 'the page did not respond');
     const { card } = result;
     $('card-title').textContent = card.name;
+    $('pr-name').textContent = toMarkdown.prTitle(card.name);
+    $('pr-row').hidden = !$('pr-name').textContent; // a title of only symbols or emoji has no PR name
     md.value = toMarkdown(card);
     const showMeta = () => { $('meta').textContent = `${md.value.length.toLocaleString()} characters`; };
     showMeta();
@@ -48,6 +50,20 @@ copyBtn.addEventListener('click', async () => {
     copyBtn.textContent = 'Copy failed, try again';
     $('status').textContent = `Copy failed: ${e.message}`;
   }
+});
+
+$('pr-copy').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  let state = 'done';
+  try {
+    await navigator.clipboard.writeText($('pr-name').textContent);
+    $('status').textContent = 'PR name copied to clipboard';
+  } catch (err) {
+    state = 'fail';
+    $('status').textContent = `Copy failed: ${err.message}`;
+  }
+  btn.classList.add(state);
+  setTimeout(() => btn.classList.remove(state), 1800);
 });
 
 $('about-toggle').addEventListener('click', (e) => {

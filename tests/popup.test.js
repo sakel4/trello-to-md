@@ -16,9 +16,10 @@ const BROWSERS = {
     '/Applications/Firefox.app/Contents/MacOS/firefox', '/usr/bin/firefox'),
 };
 
-// Stands in for chrome.* inside the popup. ?mode=card | none | error picks the scenario.
+// Stands in for chrome.* inside the popup. ?mode=card | none | error | symbols | clipboard-fail picks the scenario.
 function fakeExtensionApis() {
   const mode = new URLSearchParams(location.search).get('mode') || 'card';
+  if (mode === 'clipboard-fail') navigator.clipboard.writeText = async () => { throw new Error('denied'); };
   const card = {
     name: 'Fix login timeout on slow networks', url: 'https://trello.com/c/abc123',
     desc: '**Steps**\n1. Throttle to 3G\n2. Log in\n\nSee [logs](https://x.io) and `fetchUser()`.\n\n> Seen on staging only',
@@ -32,6 +33,7 @@ function fakeExtensionApis() {
       { type: 'commentCard', date: '2026-12-09T15:40:00Z', memberCreator: { fullName: 'Nikos P.' }, data: { text: 'Probably the 5s fetch timeout.' } },
     ],
   };
+  if (mode === 'symbols') card.name = '🚀 !!!';
   window.chrome = {
     runtime: { getManifest: () => ({ version: '1.0.0' }) },
     tabs: { query: async () => [{ id: 1, url: mode === 'none' ? 'https://trello.com/b/xyz/board' : 'https://trello.com/c/abc123/42' }] },
@@ -95,8 +97,8 @@ async function run(name, exe) {
   // Keyboard only, the way a person moves through it: real Tab presses, no scripted focus.
   const { browser, page } = await openPopup(name, exe, 'light', 'card');
   const order = [];
-  for (let i = 0; i < 4; i++) order.push((await tab(page)).id);
-  check(order.join() === 'about-toggle,view-toggle,md,copy', `tab order ${order.join(' > ')}`);
+  for (let i = 0; i < 5; i++) order.push((await tab(page)).id);
+  check(order.join() === 'about-toggle,pr-copy,view-toggle,md,copy', `tab order ${order.join(' > ')}`);
 
   let f = await tab(page, true); f = await tab(page, true); // back to the eye button
   check(f.id === 'view-toggle' && f.ring === 'solid', 'eye button has a visible focus ring');
@@ -105,13 +107,15 @@ async function run(name, exe) {
     'Space on the eye button shows the rendered view');
   check((await tab(page)).id === 'rendered', 'rendered view is reachable by keyboard for scrolling');
 
-  await tab(page, true); await tab(page, true); // back to About
+  await tab(page, true); await tab(page, true); await tab(page, true); // back to About
   await page.keyboard.press('Enter'); await settle();
   check(await page.$eval('#about-toggle', (b) => b.getAttribute('aria-expanded') === 'true' && !document.getElementById('about').hidden && document.activeElement === b),
     'Enter on About opens it and keeps focus on the button');
   const links = [];
   for (let i = 0; i < 3; i++) links.push((await tab(page)).text);
   check(links.join() === 'Source code,Report a problem,Buy me a coffee on Ko-fi', `About links by keyboard: ${links.join(' > ')}`);
+
+  check(await page.$eval('#pr-name', (c) => c.textContent) === 'fix-login-timeout-on-slow-networks', 'PR name shown under the title');
 
   // Live character count follows edits.
   await page.click('#about-toggle'); await page.click('#view-toggle'); await settle();
@@ -124,11 +128,26 @@ async function run(name, exe) {
     const tree = await page.accessibility.snapshot();
     const nodes = []; (function walk(n) { if (n) { nodes.push(n); (n.children || []).forEach(walk); } })(tree);
     const btn = (n) => nodes.find((x) => x.role === 'button' && x.name === n);
-    check(btn('About') && btn('Rendered preview') && btn('Copy Markdown'), 'buttons are named for screen readers');
+    check(btn('About') && btn('Copy PR name') && btn('Rendered preview') && btn('Copy Markdown'), 'buttons are named for screen readers');
     check(btn('Rendered preview') && btn('Rendered preview').pressed === false, 'eye button is a toggle with pressed state');
     check(nodes.some((x) => x.role === 'textbox' && /Markdown/.test(x.name)), 'Markdown text box is labelled');
   }
   await browser.close();
+
+  // PR name copy: success shows the check, failure shows the alert icon; an all-symbol title hides the row.
+  for (const [mode, state] of [['card', 'done'], ['clipboard-fail', 'fail']]) {
+    const { browser: b, page: p } = await openPopup(name, exe, 'light', mode);
+    if (mode === 'card') await p.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
+    await p.click('#pr-copy'); await settle();
+    check(await p.$eval('#pr-copy', (btn, s) => btn.classList.contains(s) && getComputedStyle(btn.querySelector(`.i-${s}`)).display === 'block', state),
+      `PR name copy shows ${state} state`);
+    await b.close();
+  }
+  {
+    const { browser: b, page: p } = await openPopup(name, exe, 'light', 'symbols');
+    check(await p.$eval('#pr-row', (r) => r.hidden), 'PR name row hidden when the title has no letters or digits');
+    await b.close();
+  }
 }
 
 (async () => {

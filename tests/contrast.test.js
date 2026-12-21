@@ -23,7 +23,7 @@ const pairs = [
   ['muted', 'surface', 4.5, 'blockquotes in rendered view'],
   ['accent', 'surface', 4.5, 'links, pressed eye/About button'],
   ['on-accent', 'accent', 4.5, 'Copy Markdown button'],
-  ['on-accent', 'ok', 4.5, 'Copied button'],
+  ['on-accent', 'ok', 4.5, 'Copied button, copied PR name icon'],
   ['accent', 'paper', 4.5, 'links on the About page'],
   ['field', 'paper', 3, 'textarea / preview / button borders'],
   ['accent', 'paper', 3, 'focus ring'],

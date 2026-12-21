@@ -60,6 +60,23 @@
     main { padding: 14px; }
 
     .card-title { margin: 0 0 2px; font-size: 17px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+    /* PR name: one ruled line of the index card. Same margin rule as the preview, text on the same column (30px). */
+    .pr-row {
+      position: relative; display: flex; margin: 8px 0 12px;
+      border: 1px solid var(--field); border-radius: 8px;
+      background: linear-gradient(to right, transparent 21px, var(--margin) 21px, var(--margin) 22px, transparent 22px), var(--surface);
+    }
+    .pr-row > svg { position: absolute; left: 4px; top: 50%; translate: 0 -50%; color: var(--muted); }
+    .pr-row code { flex: 1; min-width: 0; padding: 6px 10px 6px 30px; font: 12px/var(--line) ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+    .pr-row button {
+      flex: none; width: 38px; display: grid; place-items: center;
+      border: 0; border-left: 1px solid var(--field); border-radius: 0 7px 7px 0; background: transparent;
+      transition: background-color .2s, color .2s;
+    }
+    .pr-row button:hover { background: var(--paper); }
+    .pr-row button.done { background: var(--ok); color: var(--on-accent); }
+    .pr-row .i-done, .pr-row .i-fail, .pr-row .done .i-copy, .pr-row .fail .i-copy { display: none; }
+    .pr-row .done .i-done, .pr-row .fail .i-fail { display: block; }
     .meta { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; }
 
     /* The preview reads as an index card: ruled lines that scroll with the text, and a margin rule. */
@@ -156,7 +173,7 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-    @media (prefers-reduced-motion: reduce) { .copy { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { .copy, .pr-row button { transition: none; } }
     /* Windows high contrast replaces our colours; keep the "on" state and the card lines visible. */
     @media (forced-colors: active) {
       .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
@@ -179,6 +196,23 @@
 
     <div id="loaded" hidden>
       <h2 id="card-title" class="card-title"></h2>
+      <div id="pr-row" class="pr-row" title="Title as a pull request name">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/>
+        </svg>
+        <code id="pr-name"></code>
+        <button id="pr-copy" aria-label="Copy PR name" title="Copy PR name">
+          <svg class="i-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <svg class="i-done" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5"/>
+          </svg>
+          <svg class="i-fail" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>
+          </svg>
+        </button>
+      </div>
       <div class="meta-row">
         <p id="meta" class="meta"></p>
         <button id="view-toggle" class="icon-btn" aria-pressed="false" aria-label="Rendered preview" title="Show rendered preview">
@@ -211,7 +245,7 @@
       <div><dt>Attachments</dt><dd><code>- [file](link)</code> for each file or link</dd></div>
       <div><dt>Comments</dt><dd><code>### Name — time</code> oldest first, in UTC</dd></div>
     </dl>
-    <p class="note">Edit the text before copying. The eye button switches between raw Markdown and how it will look. Your edits never change the card.</p>
+    <p class="note">Under the title, the copy button gives a pull request name: the title in kebab case (lowercase words joined with hyphens), without characters like <code>/ : ? [ ]</code> or quotes. Edit the text before copying. The eye button switches between raw Markdown and how it will look. Your edits never change the card.</p>
 
     <div class="privacy">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
